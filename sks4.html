@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKS | Mekan Yönetimi</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* MASTER SIDEBAR VE ANA YAPI - DİĞER SKS SAYFALARIYLA %100 AYNI */
+        body { margin: 0; font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; background-color: #f8f9fa; }
+        .sidebar { width: 280px; background-color: #0f172a; color: white; padding: 40px 20px; display: flex; flex-direction: column; border-right: 1px solid rgba(0,0,0,0.1); position: fixed; height: 100vh; box-sizing: border-box; }
+        .profile-section { text-align: center; margin-bottom: 40px; }
+        .profile-img { width: 70px; height: 70px; background: #10b981; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+        .menu-item { display: flex; align-items: center; gap: 12px; padding: 15px; color: rgba(255,255,255,0.6); text-decoration: none; border-radius: 12px; margin-bottom: 8px; transition: 0.3s; }
+        .menu-item.active { background: rgba(16, 185, 129, 0.2); color: #34d399; font-weight: 600; }
+        .menu-item:hover:not(.active) { background: rgba(255,255,255,0.05); color: white; }
+        .main-content { margin-left: 280px; flex: 1; padding: 50px 80px; background-color: #f8f9fa; }
+        .sidebar-footer { margin-top: auto; }
+        .logout-btn { width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 10px; cursor: pointer; }
+
+        /* MEKAN YÖNETİMİ ÖZEL STİLLERİ */
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .add-btn { background: #10b981; color: white; padding: 12px 24px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .add-btn:hover { background: #059669; }
+
+        .venue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
+        
+        .venue-card { background: white; border-radius: 20px; border: 1px solid #edf2f7; overflow: hidden; transition: 0.3s; }
+        .venue-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        
+        .venue-image { height: 160px; background: #e2e8f0; position: relative; }
+        .status-badge { position: absolute; top: 15px; right: 15px; padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; }
+        .status-available { background: #dcfce7; color: #166534; }
+        .status-busy { background: #fee2e2; color: #991b1b; }
+        .status-maintenance { background: #fef3c7; color: #92400e; }
+
+        .venue-body { padding: 20px; }
+        .venue-body h3 { margin: 0 0 5px 0; color: #1e293b; font-size: 1.2rem; }
+        .venue-location { color: #64748b; font-size: 0.85rem; margin-bottom: 15px; display: block; }
+
+        .venue-features { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .feature-tag { background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
+
+        .venue-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 15px 20px; border-top: 1px solid #f1f5f9; background: #fafafa; }
+        .btn-venue-action { padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0; background: white; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.2s; color: #475569; }
+        .btn-venue-action:hover { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="profile-section">
+            <div class="profile-img">SKS</div>
+            <h4>SKS Daire Bşk.</h4>
+            <p style="font-size: 0.8rem; color: rgba(255,255,255,0.4);">Sistem Yöneticisi</p>
+        </div>
+        <nav class="menu">
+            <a href="sks1.html" class="menu-item">🏠 Genel Bakış</a>
+            <a href="sks2.html" class="menu-item">⚖️ Heyet Onayları</a>
+            <a href="sks4.html" class="menu-item active">📅 Mekan Yönetimi</a>
+            <a href="sks5.html" class="menu-item">📊 Raporlar</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="logout-btn">Güvenli Çıkış</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-header">
+            <div>
+                <h2 style="margin:0; font-size: 2rem; color: #0f172a; font-weight: 800;">Mekan Yönetimi</h2>
+                <p style="margin:5px 0 0; color: #64748b;">Kampüs genelindeki etkinlik alanlarının durumunu ve teknik detaylarını yönetin.</p>
+            </div>
+            <button class="add-btn">+ Yeni Mekan Ekle</button>
+        </header>
+
+        <section class="venue-grid">
+            <!-- Mekan 1 -->
+            <div class="venue-card">
+                <div class="venue-image" style="background: url('https://images.unsplash.com/photo-1505373633560-fa3accf50460?auto=format&fit=crop&q=80&w=500') center/cover;">
+                    <span class="status-badge status-available">MÜSAİT</span>
+                </div>
+                <div class="venue-body">
+                    <h3>Konferans Salonu A</h3>
+                    <span class="venue-location">📍 Kültür Merkezi, 1. Kat</span>
+                    <div class="venue-features">
+                        <span class="feature-tag">👤 500 Kişilik</span>
+                        <span class="feature-tag">🔊 Ses Sistemi</span>
+                        <span class="feature-tag">📽️ Projeksiyon</span>
+                    </div>
+                </div>
+                <div class="venue-footer">
+                    <button class="btn-venue-action">📅 Programı Gör</button>
+                    <button class="btn-venue-action">⚙️ Düzenle</button>
+                </div>
+            </div>
+
+            <!-- Mekan 2 -->
+            <div class="venue-card">
+                <div class="venue-image" style="background: url('https://images.unsplash.com/photo-1577412647305-991150c7d163?auto=format&fit=crop&q=80&w=500') center/cover;">
+                    <span class="status-badge status-busy">REZERVE (14:00 - 17:00)</span>
+                </div>
+                <div class="venue-body">
+                    <h3>Cep Sineması</h3>
+                    <span class="venue-location">📍 Öğrenci Merkezi, Zemin Kat</span>
+                    <div class="venue-features">
+                        <span class="feature-tag">👤 80 Kişilik</span>
+                        <span class="feature-tag">🎬 Sinema Perdesi</span>
+                        <span class="feature-tag">🍿 İkram Uygun</span>
+                    </div>
+                </div>
+                <div class="venue-footer">
+                    <button class="btn-venue-action" style="background: #eff6ff; color: #2563eb;">Etkinliği Gör</button>
+                    <button class="btn-venue-action">⚙️ Düzenle</button>
+                </div>
+            </div>
+
+            <!-- Mekan 3 -->
+            <div class="venue-card">
+                <div class="venue-image" style="background: url('https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&q=80&w=500') center/cover;">
+                    <span class="status-badge status-maintenance">BAKIMDA</span>
+                </div>
+                <div class="venue-body">
+                    <h3>Amfi Tiyatro</h3>
+                    <span class="venue-location">📍 Kampüs Meydanı</span>
+                    <div class="venue-features">
+                        <span class="feature-tag">👤 2500 Kişilik</span>
+                        <span class="feature-tag">☀️ Açık Alan</span>
+                        <span class="feature-tag">🎭 Sahne</span>
+                    </div>
+                </div>
+                <div class="venue-footer">
+                    <button class="btn-venue-action">🔧 Arıza Kaydı</button>
+                    <button class="btn-venue-action">⚙️ Düzenle</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>

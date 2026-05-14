@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKS | Mekan Takvimi</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* MASTER SIDEBAR VE ANA YAPI - REFERANS SAYFADAN %100 AYNI */
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            min-height: 100vh;
+            background-color: #f8f9fa;
+        }
+
+        .sidebar {
+            width: 280px;
+            background-color: #152238;
+            color: white;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(0,0,0,0.1);
+            position: fixed;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .profile-section { text-align: center; margin-bottom: 40px; }
+        .profile-img { 
+            width: 70px; height: 70px; background: #ff453a; 
+            border-radius: 50%; margin: 0 auto 15px;
+            display: flex; align-items: center; justify-content: center; font-weight: 800;
+        }
+        .profile-section h4 { margin: 10px 0 5px; font-size: 1.1rem; }
+
+        .menu { display: flex; flex-direction: column; }
+        .menu-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 15px; color: rgba(255,255,255,0.6);
+            text-decoration: none; border-radius: 12px; margin-bottom: 8px;
+            transition: 0.3s;
+        }
+        .menu-item.active { background: rgba(255,255,255,0.1); color: white; font-weight: 600; }
+        .menu-item:hover:not(.active) { background: rgba(255,255,255,0.05); color: white; }
+
+        .sidebar-footer { margin-top: auto; }
+        .logout-btn { 
+            width: 100%; padding: 12px; background: rgba(255,255,255,0.05); 
+            border: 1px solid rgba(255,255,255,0.1); color: white; 
+            border-radius: 10px; cursor: pointer; transition: 0.3s;
+        }
+        .logout-btn:hover { background: rgba(255,255,255,0.1); }
+
+        /* MEKAN TAKVİMİ İÇERİK ALANI (SAĞ TARAF) */
+        .main-content {
+            margin-left: 280px; /* Sidebar genişliği kadar boşluk */
+            flex: 1;
+            padding: 50px 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f8f9fa;
+        }
+
+        .selector-container { margin-bottom: 30px; width: 100%; max-width: 500px; }
+        #venueSelect {
+            width: 100%; padding: 15px 20px; background: white;
+            border: 1px solid #e2e8f0; border-radius: 15px;
+            color: #1a2a44; font-size: 1rem; outline: none; cursor: pointer; font-weight: 600;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        
+        .capacity-info {
+            margin-top: 15px; padding: 12px 20px; background: #f0fdf4;
+            border-left: 4px solid #16a34a; border-radius: 8px;
+            font-size: 0.9rem; color: #15803d; display: flex; align-items: center; gap: 10px;
+        }
+
+        .nav-header {
+            display: flex; align-items: center; justify-content: space-between;
+            width: 100%; max-width: 500px; margin-bottom: 30px;
+        }
+        .month-name { font-size: 2.2rem; font-weight: 800; color: #1a2a44; margin: 0; }
+        .nav-btn {
+            background: white; border: 1px solid #e2e8f0; color: #1a2a44;
+            width: 45px; height: 45px; border-radius: 50%; cursor: pointer; transition: 0.2s;
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+        }
+        .nav-btn:hover { background: #f1f5f9; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        .calendar-card {
+            background: white; padding: 35px; border-radius: 35px;
+            width: 100%; max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid #edf2f7;
+        }
+        .week-days {
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            text-align: center; color: #ff453a; font-weight: 700;
+            font-size: 0.8rem; margin-bottom: 25px;
+        }
+        .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; text-align: center; }
+        .day-box {
+            aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; border-radius: 50%; cursor: pointer; color: #475569; transition: 0.2s;
+        }
+        .day-box:hover:not(.empty):not(.active-red) { background: #f1f5f9; }
+        .active-red {
+            background-color: #ff453a !important; color: white; font-weight: 800;
+            box-shadow: 0 8px 15px rgba(255, 69, 58, 0.3);
+        }
+        .day-box.empty { color: #cbd5e1; cursor: default; }
+    </style>
+</head>
+<body>
+
+    <!-- REFERANS ALINAN SABİT SİDEBAR -->
+    <aside class="sidebar">
+        <div class="profile-section">
+            <div class="profile-img">HK</div>
+            <h4>Hümeyra Kocaağaoğlu</h4>
+            <p style="font-size: 0.8rem; color: rgba(255,255,255,0.4);">030422014</p>
+        </div>
+        <nav class="menu">
+            <a href="dashboard.html" class="menu-item">🏠 Ana Sayfa</a>
+            <a href="yeni-basvuru.html" class="menu-item">📝 Yeni Başvuru</a>
+            <a href="mekan-takvimi.html" class="menu-item active">📅 Mekan Takvimi</a>
+            <a href="gecmis-etkinlikler.html" class="menu-item">📜 Geçmiş Etkinlikler</a>
+            <a href="bildirimler.html" class="menu-item">🔔 Bildirimler</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="logout-btn">Güvenli Çıkış</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="selector-container">
+            <select id="venueSelect" onchange="updateVenue()">
+                <option value="derslik1">Derslik 1 (Konferans)</option>
+                <option value="derslik2">Derslik 2 (Seminer)</option>
+                <option value="derslik3">Müzik Odası</option>
+            </select>
+            <div id="capacityBox" class="capacity-info">
+                <span>👥</span> <span id="capacityText">Seçtiğiniz mekan 30 kişilik kontenjana sahiptir.</span>
+            </div>
+        </div>
+
+        <div class="nav-header">
+            <button class="nav-btn" onclick="changeMonth(-1)">❮</button>
+            <h1 class="month-name" id="monthTitle">Mart 2026</h1>
+            <button class="nav-btn" onclick="changeMonth(1)">❯</button>
+        </div>
+
+        <div class="calendar-card">
+            <div class="week-days">
+                <span>PZT</span><span>SAL</span><span>ÇAR</span><span>PER</span><span>CUM</span><span>CMT</span><span>PAZ</span>
+            </div>
+            <div class="days-grid" id="calendarBody"></div>
+        </div>
+    </main>
+
+    <script>
+        let viewDate = new Date(2026, 2, 1); 
+        const venueData = {
+            "derslik1": { capacity: 30, busyDays: [11, 12, 13] },
+            "derslik2": { capacity: 50, busyDays: [20, 21] },
+            "derslik3": { capacity: 60, busyDays: [5, 6, 7, 8] }
+        };
+
+        function updateVenue() {
+            const val = document.getElementById('venueSelect').value;
+            const text = document.getElementById('capacityText');
+            text.innerText = `Seçtiğiniz mekan ${venueData[val].capacity} kişilik kontenjana sahiptir.`;
+            drawCalendar();
+        }
+
+        function drawCalendar() {
+            const body = document.getElementById('calendarBody');
+            const title = document.getElementById('monthTitle');
+            const selectedVenue = document.getElementById('venueSelect').value;
+            
+            body.innerHTML = '';
+            const year = viewDate.getFullYear();
+            const month = viewDate.getMonth();
+            const months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+            title.innerText = `${months[month]} ${year}`;
+
+            let firstDay = new Date(year, month, 1).getDay();
+            firstDay = (firstDay === 0) ? 6 : firstDay - 1;
+
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const prevMonthDays = new Date(year, month, 0).getDate();
+
+            for(let i = firstDay; i > 0; i--) {
+                const d = document.createElement('div');
+                d.className = 'day-box empty';
+                d.innerText = prevMonthDays - i + 1;
+                body.appendChild(d);
+            }
+
+            for(let i = 1; i <= daysInMonth; i++) {
+                const d = document.createElement('div');
+                d.className = 'day-box';
+                d.innerText = i;
+                if(month === 2 && year === 2026) {
+                    if(venueData[selectedVenue].busyDays.includes(i)) {
+                        d.classList.add('active-red');
+                    }
+                }
+                body.appendChild(d);
+            }
+        }
+
+        function changeMonth(n) {
+            viewDate.setMonth(viewDate.getMonth() + n);
+            drawCalendar();
+        }
+        drawCalendar();
+    </script>
+</body>
+</html>
