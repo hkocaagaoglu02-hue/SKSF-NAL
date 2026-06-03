@@ -71,6 +71,25 @@
         .hidden-section { display: none; }
         .mt-20 { margin-top: 20px; }
 
+        /* Yeni Eklenen Ortak Etkinlik Soru Kutusu Stili (Tasarım Dilinizle Uyumlu) */
+        .question-box {
+            background: rgba(21, 34, 56, 0.03);
+            padding: 18px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(21, 34, 56, 0.08);
+        }
+        .question-box label { font-weight: 600; color: #1a2a44; }
+
+        /* Dinamik Açılış Animasyonu */
+        .animate-slide { animation: slideDown 0.25s ease-out; }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         .form-actions { display: flex; gap: 15px; margin-top: 30px; }
         .btn { padding: 12px 25px; border-radius: 10px; font-weight: 600; cursor: pointer; border: none; transition: 0.3s; }
         .btn-primary { background: #152238; color: white; }
@@ -106,9 +125,9 @@
         </div>
     </header>
 
-    <!-- onsubmit içerisine yönlendirme eklendi -->
     <form class="application-form" id="mainForm" onsubmit="handleFormSubmit(event)">
 
+        <!-- ADIM 1: TEMEL ETKİNLİK BİLGİLERİ -->
         <section class="form-section">
             <div class="section-header">
                 <span class="step-num">1</span>
@@ -129,8 +148,34 @@
                     </select>
                 </div>
             </div>
+
+            <!-- EK KISIM: ORTAK ETKİNLİK SORGULAMA PANELI -->
+            <div class="input-group mt-20">
+                <div class="question-box">
+                    <label for="joint-select">Bu etkinlik başka bir kulüp ile ORTAK mı düzenlenecek?</label>
+                    <select id="joint-select" onchange="togglePanel('partner-clubs-panel', this.value)" style="max-width: 180px;">
+                        <option value="hayir">Hayır</option>
+                        <option value="evet">Evet</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- GİZLİ KULÜP SEÇİM ALANI -->
+            <div id="partner-clubs-panel" class="input-group mt-20 hidden-section animate-slide">
+                <label style="font-weight: 700; color: #1a2a44;">Ortaklık Yapılacak Diğer Kulüp / Topluluklar</label>
+                <select id="partner-clubs" multiple style="height: 130px; padding: 10px;">
+                    <option value="yazilim">Yazılım ve Bilişim Kulübü</option>
+                    <option value="girisimcilik">Girişimcilik ve İnovasyon Topluluğu</option>
+                    <option value="muzik">Müzik ve Sahne Sanatları Kulübü</option>
+                    <option value="tiyatro">Tiyatro Topluluğu</option>
+                    <option value="spor">Doğa Sporları Kulübü</option>
+                    <option value="ieee">IEEE Öğrenci Kolu</option>
+                </select>
+                <small style="color: #64748b; margin-top: 4px;">ℹ️ Birden fazla kulüp seçmek için <b>Ctrl</b> (Mac için <b>Cmd</b>) tuşuna basılı tutabilirsiniz.</small>
+            </div>
         </section>
 
+        <!-- ADIM 2: MEKAN TALEBİ -->
         <section class="form-section">
             <div class="section-header">
                 <span class="step-num">2</span>
@@ -158,6 +203,7 @@
             </div>
         </section>
 
+        <!-- ADIM 3: KAYNAK VE MATERYAL TALEBİ -->
         <section class="form-section">
             <div class="section-header">
                 <span class="step-num">3</span>
@@ -202,17 +248,25 @@
 <script>
     function togglePanel(id, value) {
         const panel = document.getElementById(id);
+        const partnerSelect = document.getElementById('partner-clubs');
+
         if (value === 'evet') {
             panel.classList.remove('hidden-section');
+            // Eğer açılan panel kulüp seçimi paneli ise alanı required yapalım
+            if(id === 'partner-clubs-panel' && partnerSelect) {
+                partnerSelect.setAttribute('required', 'required');
+            }
         } else {
             panel.classList.add('hidden-section');
+            if(id === 'partner-clubs-panel' && partnerSelect) {
+                partnerSelect.removeAttribute('required');
+            }
         }
     }
 
-    // Yönlendirme fonksiyonu eklendi
     function handleFormSubmit(event) {
-        event.preventDefault(); // Sayfanın yenilenmesini engelle
-        window.location.href = 'basvuru-onay.html'; // Belirttiğiniz sayfaya yönlendir
+        event.preventDefault(); 
+        window.location.href = 'basvuru-onay.html'; 
     }
 </script>
 </body>

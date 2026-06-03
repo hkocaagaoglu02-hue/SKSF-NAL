@@ -397,3 +397,189 @@ select:focus {
 
 .btn-confirm:hover { background: #e03e35; transform: translateY(-2px); }
 .btn-cancel:hover { background: #edf2f7; }
+
+/* =========================================
+   9. MOBIL VE TABLET UYUMLULUK (RESPONSIVE)
+   ========================================= */
+
+/* --- TABLET VE MOBİL BAŞLANGICI (Max-Width: 1024px) --- */
+@media screen and (max-width: 1024px) {
+    /* Ana Taşıyıcı Düzeni Alt Alta Alınır */
+    .dashboard-container {
+        flex-direction: column;
+    }
+
+    /* Sol Menü (Sidebar) Üst Bar Haline Getirilir */
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative; /* Sabit duruş kaldırıldı */
+        padding: 20px;
+        border-right: none;
+        border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .profile-section {
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        text-align: left;
+    }
+
+    .profile-img {
+        margin: 0; /* Ortalamayı sıfırla */
+        width: 50px;
+        height: 50px;
+        font-size: 1rem;
+    }
+
+    .profile-section h4, .profile-section p {
+        margin: 0;
+    }
+
+    /* Menü Öğeleri Mobilde Yan Yana Kaydırılabilir Yapıldı */
+    .menu {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto; /* Taşma durumunda sağa kayar */
+        padding-bottom: 5px;
+        scrollbar-width: none; /* Firefox için scroll gizleme */
+    }
+    
+    .menu::-webkit-scrollbar {
+        display: none; /* Chrome/Safari için scroll gizleme */
+    }
+
+    .menu-item {
+        margin-bottom: 0;
+        white-space: nowrap; /* Yazıların kırılmasını önler */
+        padding: 10px 15px;
+    }
+
+    .sidebar-footer {
+        display: none; /* Mobil karmaşayı önlemek için buradaki çıkış gizlendi, alternatif üste eklenebilir */
+    }
+
+    /* Sağ İçerik Alanı Boşluğu Sıfırlanır */
+    .main-content {
+        margin-left: 0 !important;
+        padding: 20px;
+    }
+
+    /* Takvim Düzeni Yan Yana Yapıdan Alt Alta Yapıya Geçer */
+    .calendar-layout {
+        grid-template-columns: 1fr;
+    }
+
+    /* Haftalık Takvim Satırları */
+    .week-row {
+        grid-template-columns: 100px 1fr;
+        gap: 15px;
+    }
+    .week-row .status-badge {
+        grid-column: span 2; /* Badge alt satıra tam otursun */
+        width: 100%;
+    }
+}
+
+/* --- AKILLI TELEFONLAR İÇİN (Max-Width: 768px) --- */
+@media screen and (max-width: 768px) {
+    /* Başlık Alanı */
+    .content-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    /* Form Grid Yapısı Tek Sütuna Düşürülür */
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .full-width, .col-6, .col-4, .col-3 {
+        grid-column: span 12 !important; /* Tüm kolonlar tam genişlik olur */
+    }
+
+    /* Form Butonları Alt Alta ve Tam Genişlik */
+    .form-container form div[style*="justify-content: flex-end"] {
+        flex-direction: column-reverse; /* Vazgeç altta, Kaydet üstte */
+        gap: 10px !important;
+    }
+    
+    .btn-action, .btn-submit, .btn-cancel {
+        width: 100%;
+        text-align: center;
+    }
+
+    /* Tabloları Mobilde Yatayda Kaydırılabilir Yapma (Ekranı Patlatmaz) */
+    .main-content {
+        overflow-x: hidden;
+    }
+    
+    /* Tablonun kapsayıcısına HTML'de class veya doğrudan table'a müdahale */
+    .data-table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        white-space: nowrap;
+    }
+
+    /* Aylık Takvim Hücre Yükseklikleri Azaltılır */
+    .days {
+        grid-auto-rows: 70px;
+    }
+
+    .day {
+        padding: 5px;
+        font-size: 0.75rem;
+    }
+
+    .event-tag {
+        font-size: 0.6rem;
+        padding: 2px 4px;
+    }
+
+    /* Soru sorma kutusu (Aksiyon Alanları) */
+    .question-box {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .question-box select {
+        width: 100% !important;
+    }
+
+    /* Çıkış Modalı Genişliği */
+    .modal-card {
+        margin: 20px;
+        padding: 25px;
+    }
+    
+    .modal-buttons {
+        flex-direction: column;
+    }
+}
+
+/* --- KÜÇÜK EKRAN TELEFONLAR (Max-Width: 480px) --- */
+@media screen and (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr; /* Kartlar tek tek alt alta dizilir */
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .stat-card .value {
+        font-size: 1.6rem;
+    }
+
+    .login-container {
+        padding: 15px;
+    }
+}

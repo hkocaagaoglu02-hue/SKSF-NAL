@@ -104,9 +104,15 @@
         }
 
         /* FİLTRE VE LİSTE */
-        .filter-bar { display: flex; gap: 15px; margin-bottom: 25px; }
-        .filter-bar input {
-            flex: 1; padding: 12px 15px; border-radius: 10px; border: 1px solid #e2e8f0;
+        .filter-bar { display: flex; gap: 15px; margin-bottom: 25px; align-items: center; }
+        .filter-bar input[type="text"] {
+            flex: 2; padding: 12px 15px; border-radius: 10px; border: 1px solid #e2e8f0; font-family: inherit;
+        }
+        .filter-date-group {
+            display: flex; gap: 10px; align-items: center; flex: 1.5;
+        }
+        .filter-bar input[type="date"] {
+            width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #e2e8f0; font-family: inherit; color: #64748b;
         }
 
         .event-card {
@@ -115,9 +121,23 @@
             box-shadow: 0 2px 10px rgba(0,0,0,0.02); border: 1px solid #edf2f7;
         }
 
-        .status-tag { padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; }
+        .status-tag { padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; text-align: center; }
         .completed { background: #dcfce7; color: #15803d; }
         .canceled { background: #fee2e2; color: #b91c1c; }
+
+        /* FOTOĞRAF YÜKLEME ALANI STİLLERİ */
+        .photo-upload-zone {
+            display: flex; align-items: center; margin-right: auto; margin-left: 40px;
+        }
+        .file-input-label {
+            display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+            background-color: #f1f5f9; color: #475569; font-size: 0.85rem; font-weight: 600;
+            border-radius: 8px; cursor: pointer; transition: 0.2s; border: 1px dashed #cbd5e1;
+        }
+        .file-input-label:hover {
+            background-color: #e2e8f0; color: #1e293b; border-color: #94a3b8;
+        }
+        .file-input-label input[type="file"] { display: none; }
 
         .sidebar-footer { margin-top: auto; }
         .logout-btn { 
@@ -169,30 +189,51 @@
             </div>
         </section>
 
+        <!-- YENİLENEN TARİH ARALIKLI FİLTRE ÇUBUĞU -->
         <div class="filter-bar">
             <input type="text" placeholder="Etkinlik adına göre arşivde ara...">
+            <div class="filter-date-group">
+                <input type="date" title="Başlangıç Tarihi">
+                <span style="color: #94a3b8; font-weight: 600;">-</span>
+                <input type="date" title="Bitiş Tarihi">
+            </div>
         </div>
 
         <section class="events-list">
+            <!-- TAMAMLANAN ETKİNLİK KARTI (FOTOĞRAF EKLEME ÖZELLİKLİ) -->
             <div class="event-card">
                 <div style="display: flex; align-items: center; gap: 15px;">
-                    <div style="font-weight: 800; color: #1a2a44;">12 ARA</div>
+                    <div style="font-weight: 800; color: #1a2a44; min-width: 60px;">12 ARA</div>
                     <div>
                         <h4 style="margin:0; font-size:1rem;">YBS Kariyer Zirvesi '25</h4>
                         <p style="margin:2px 0 0 0; color:#64748b; font-size:0.85rem;">📍 Konferans Salonu A</p>
                     </div>
                 </div>
+                
+                <!-- YENİ FOTOĞRAF EKLEME ALANI -->
+                <div class="photo-upload-zone">
+                    <label class="file-input-label">
+                        📷 <span>Etkinlik Fotoğrafı Ekle</span>
+                        <input type="file" accept="image/*" multiple>
+                    </label>
+                </div>
+
                 <span class="status-tag completed">Tamamlandı</span>
             </div>
 
+            <!-- İPTAL EDİLEN ETKİNLİK KARTI (FOTOĞRAF ALANI YOK) -->
             <div class="event-card">
                 <div style="display: flex; align-items: center; gap: 15px;">
-                    <div style="font-weight: 800; color: #1a2a44;">20 EKİ</div>
+                    <div style="font-weight: 800; color: #1a2a44; min-width: 60px;">20 EKİ</div>
                     <div>
                         <h4 style="margin:0; font-size:1rem;">Kulüp Tanıtım Günleri</h4>
                         <p style="margin:2px 0 0 0; color:#64748b; font-size:0.85rem;">📍 Kampüs Bahçesi</p>
                     </div>
                 </div>
+                
+                <!-- İptal edilen etkinliklerde boşluğu korumak ve hizalamayı bozmamak için boş alan bırakıldı -->
+                <div class="photo-upload-zone"></div>
+
                 <span class="status-tag canceled">İptal Edildi</span>
             </div>
         </section>

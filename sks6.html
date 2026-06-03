@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKS | Kulüp Yönetimi</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* MASTER SIDEBAR VE ANA YAPI */
+        body { margin: 0; font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; background-color: #f8f9fa; }
+        .sidebar { width: 280px; background-color: #0f172a; color: white; padding: 40px 20px; display: flex; flex-direction: column; border-right: 1px solid rgba(0,0,0,0.1); position: fixed; height: 100vh; box-sizing: border-box; z-index: 90; }
+        .profile-section { text-align: center; margin-bottom: 40px; }
+        .profile-img { width: 70px; height: 70px; background: #10b981; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+        .menu-item { display: flex; align-items: center; gap: 12px; padding: 15px; color: rgba(255,255,255,0.6); text-decoration: none; border-radius: 12px; margin-bottom: 8px; transition: 0.3s; }
+        .menu-item.active { background: rgba(16, 185, 129, 0.2); color: #34d399; font-weight: 600; }
+        .menu-item:hover:not(.active) { background: rgba(255,255,255,0.05); color: white; }
+        .main-content { margin-left: 280px; flex: 1; padding: 50px 80px; background-color: #f8f9fa; box-sizing: border-box; }
+        .sidebar-footer { margin-top: auto; }
+        .logout-btn { width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 10px; cursor: pointer; }
+
+        /* KULÜP DASHBOARD ÖZEL STİLLERİ */
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .add-btn { background: #10b981; color: white; padding: 12px 24px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px; }
+        .add-btn:hover { background: #059669; }
+
+        /* Kart Yapısı */
+        .club-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 25px; width: 100%; }
+        .club-card { background: white; border-radius: 20px; border: 1px solid #edf2f7; overflow: hidden; transition: 0.3s; display: flex; flex-direction: column; }
+        .club-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        
+        /* Kart Üst Alanı / Logo Alanı */
+        .club-banner { height: 120px; background: linear-gradient(135deg, #1e293b, #0f172a); position: relative; display: flex; align-items: center; padding: 0 20px; }
+        .club-avatar { width: 65px; height: 65px; border-radius: 16px; border: 4px solid white; background: white; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; font-weight: 800; color: white; font-size: 1.5rem; }
+        
+        /* Kategori Badge Çeşitleri */
+        .cat-badge { position: absolute; top: 15px; right: 15px; padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .cat-teknoloji { background: #eff6ff; color: #2563eb; }
+        .cat-sanat { background: #fdf2f8; color: #db2777; }
+        .cat-spor { background: #f0fdf4; color: #16a34a; }
+        .cat-sosyal { background: #fff7ed; color: #ea580c; }
+
+        /* Kart İçeriği */
+        .club-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        .club-body h3 { margin: 10px 0 5px 0; color: #0f172a; font-size: 1.25rem; font-weight: 700; }
+        .club-info-row { display: flex; flex-direction: column; gap: 6px; margin: 15px 0; font-size: 0.88rem; color: #475569; }
+        .club-info-item { display: flex; align-items: center; gap: 8px; }
+        .club-info-item strong { color: #0f172a; }
+
+        /* Bütçe Alanı */
+        .club-budget-tag { background: #f1f5f9; padding: 8px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; color: #1e293b; display: inline-flex; align-items: center; gap: 6px; margin-top: auto; width: fit-content; }
+
+        /* Kart Altı Butonlar */
+        .club-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 15px 20px; border-top: 1px solid #f1f5f9; background: #fafafa; }
+        .btn-club-action { padding: 9px; border-radius: 8px; border: 1px solid #e2e8f0; background: white; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.2s; color: #475569; }
+        .btn-club-action:hover { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; }
+
+        /* =========================================
+           KULÜP TANIMLA YAN PANELİ (OVERLAY DRAWER)
+           ========================================= */
+        .side-panel {
+            position: fixed;
+            top: 0; right: -520px; /* Daha geniş formlar için 500px yapıldı */
+            width: 500px; height: 100vh;
+            background-color: white;
+            box-shadow: -10px 0 40px rgba(0,0,0,0.15);
+            border-left: 1px solid #e2e8f0;
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 40px 30px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            z-index: 200;
+        }
+        .side-panel.open { right: 0; }
+
+        .panel-close-btn {
+            position: absolute; top: 35px; right: 30px;
+            background: #f1f5f9; border: none; width: 35px; height: 35px;
+            border-radius: 50%; cursor: pointer; font-weight: bold; color: #475569;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .panel-close-btn:hover { background: #e2e8f0; }
+
+        .panel-title { color: #0f172a; font-size: 1.6rem; font-weight: 800; margin-bottom: 5px; margin-top: 10px; }
+        .panel-subtitle { color: #64748b; font-size: 0.9rem; margin-bottom: 25px; }
+
+        /* Form Elemanları ve Bölüm Başlıkları */
+        .form-section-divider { font-size: 0.8rem; font-weight: 800; color: #10b981; text-transform: uppercase; letter-spacing: 1px; margin: 25px 0 15px 0; padding-bottom: 5px; border-bottom: 1px dashed #e2e8f0; display: flex; align-items: center; gap: 6px; }
+        .form-section-divider:first-of-type { margin-top: 0; }
+
+        .form-group { margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-size: 0.78rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-control {
+            width: 100%; padding: 11px 14px; background: #f8fafc;
+            border: 1px solid #e2e8f0; border-radius: 10px;
+            color: #0f172a; font-size: 0.92rem; outline: none; transition: 0.2s; box-sizing: border-box; font-family: inherit;
+        }
+        .form-control:focus { border-color: #10b981; background: white; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
+        
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        .submit-btn {
+            background: #10b981; color: white; padding: 14px; border: none;
+            border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+            transition: 0.2s; margin-top: 20px; margin-bottom: 10px;
+        }
+        .submit-btn:hover { background: #059669; }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR PANELİ -->
+    <aside class="sidebar">
+        <div class="profile-section">
+            <div class="profile-img">SKS</div>
+            <h4>SKS Daire Bşk.</h4>
+            <p style="font-size: 0.8rem; color: rgba(255,255,255,0.4);">Sistem Yöneticisi</p>
+        </div>
+        <nav class="menu">
+            <a href="sks1.html" class="menu-item">🏠 Genel Bakış</a>
+            <a href="sks2.html" class="menu-item">⚖️ Heyet Onayları</a>
+            <a href="sks4.html" class="menu-item">📅 Mekan Yönetimi</a>
+            <a href="#" class="menu-item active">👥 Kulüp Yönetimi</a>
+            <a href="sks5.html" class="menu-item">📊 Raporlar</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="logout-btn">Güvenli Çıkış</button>
+        </div>
+    </aside>
+
+    <!-- ANA İÇERİK ALANI -->
+    <main class="main-content">
+        <header class="page-header">
+            <div>
+                <h2 style="margin:0; font-size: 2rem; color: #0f172a; font-weight: 800;">Kulüp Yönetimi</h2>
+                <p style="margin:5px 0 0; color: #64748b;">Aktif öğrenci topluluklarını, yönetim kurullarını ve bütçelerini tek ekrandan kontrol edin.</p>
+            </div>
+            <button class="add-btn" onclick="openPanel()">+ Yeni Kulüp Tanımla</button>
+        </header>
+
+        <!-- KULÜP KARTLARININ LİSTELENDİĞİ GRID YAPISI -->
+        <section class="club-grid" id="clubGrid">
+            
+            <!-- Kulüp 1 -->
+            <div class="club-card">
+                <div class="club-banner" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);">
+                    <div class="club-avatar" style="background: #ffffff; color: #2563eb;">YBS</div>
+                    <span class="cat-badge cat-teknoloji">TEKNOLOJİ</span>
+                </div>
+                <div class="club-body">
+                    <h3>Yönetim Bilişim Sistemleri</h3>
+                    <div class="club-info-row">
+                        <div class="club-info-item">🎓 <strong>Danışman:</strong> Doç. Dr. Ahmet Yılmaz</div>
+                        <div class="club-info-item">👤 <strong>Başkan:</strong> Alperen Demir</div>
+                    </div>
+                    <div class="club-budget-tag">💰 Bütçe: 45.000 ₺</div>
+                </div>
+                <div class="club-footer">
+                    <button class="btn-club-action">📅 Etkinlikler</button>
+                    <button class="btn-club-action">⚙️ Yönet</button>
+                </div>
+            </div>
+
+            <!-- Kulüp 2 -->
+            <div class="club-card">
+                <div class="club-banner" style="background: linear-gradient(135deg, #db2777, #9d174d);">
+                    <div class="club-avatar" style="background: #ffffff; color: #db2777;">TİY</div>
+                    <span class="cat-badge cat-sanat">SANAT</span>
+                </div>
+                <div class="club-body">
+                    <h3>Tiyatro Topluluğu</h3>
+                    <div class="club-info-row">
+                        <div class="club-info-item">🎓 <strong>Danışman:</strong> Dr. Öğr. Üyesi Elif Kaya</div>
+                        <div class="club-info-item">👤 <strong>Başkan:</strong> Zeynep Aksoy</div>
+                    </div>
+                    <div class="club-budget-tag">💰 Bütçe: 30.000 ₺</div>
+                </div>
+                <div class="club-footer">
+                    <button class="btn-club-action">📅 Etkinlikler</button>
+                    <button class="btn-club-action">⚙️ Yönet</button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- =========================================
+       KULÜP TANIMLAMA YAN PANELİ (OVERLAY DRAWER)
+       ========================================= -->
+    <div id="addClubPanel" class="side-panel">
+        <button class="panel-close-btn" onclick="closePanel()">✕</button>
+        <h2 class="panel-title">Yeni Kulüp Tanımla</h2>
+        <p class="panel-subtitle">Sisteme dahil olacak topluluğun idari kurullarını ve bütçesini tanımlayın.</p>
+        
+        <form id="newClubForm" onsubmit="saveClub(event)" style="display: flex; flex-direction: column; overflow-y: auto; flex: 1; padding-right: 5px;">
+            
+            <div class="form-section-divider">📌 Genel Bilgiler</div>
+            
+            <div class="form-group">
+                <label for="cName">Kulüp / Topluluk Adı</label>
+                <input type="text" id="cName" class="form-control" placeholder="Örn: Yapay Zeka ve Veri Bilimi Kulübü" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cCategory">Kategori</label>
+                    <select id="cCategory" class="form-control" required>
+                        <option value="teknoloji">Teknoloji</option>
+                        <option value="sanat">Sanat</option>
+                        <option value="spor">Spor</option>
+                        <option value="sosyal">Sosyal / Kültür</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cBudget">Yıllık Tahsis Bütçe (₺)</label>
+                    <input type="number" id="cBudget" class="form-control" placeholder="Örn: 25000" min="0" required>
+                </div>
+            </div>
+
+            <div class="form-section-divider">🎓 Akademik Kadro & İletişim</div>
+
+            <div class="form-group">
+                <label for="cAdvisor">Kulüp Danışman Hocası</label>
+                <input type="text" id="cAdvisor" class="form-control" placeholder="Unvan, Ad Soyad" required>
+            </div>
+
+            <div class="form-group">
+                <label for="cMail">Danışman E-Posta</label>
+                <input type="email" id="cMail" class="form-control" placeholder="hoca@universite.edu.tr" required>
+            </div>
+
+            <div class="form-section-divider">👥 Yönetim Kurulu</div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cPresident">Kulüp Başkanı</label>
+                    <input type="text" id="cPresident" class="form-control" placeholder="Ad Soyad" required>
+                </div>
+                <div class="form-group">
+                    <label for="cVicePresident">Başkan Yardımcısı</label>
+                    <input type="text" id="cVicePresident" class="form-control" placeholder="Ad Soyad" required>
+                </div>
+            </div>
+
+            <div class="form-section-divider">🎯 Strateji & Vizyon</div>
+
+            <div class="form-group">
+                <label for="cMission">Kulüp Misyonu</label>
+                <textarea id="cMission" class="form-control" rows="3" placeholder="Kulübün varoluş amacı ve hedefleri..." style="resize: vertical;" required></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">💾 Kulübü Sisteme Kaydet</button>
+        </form>
+    </div>
+
+    <!-- JAVASCRIPT AKSIYON YÖNETİMİ -->
+    <script>
+        function openPanel() {
+            document.getElementById('addClubPanel').classList.add('open');
+        }
+
+        function closePanel() {
+            document.getElementById('addClubPanel').classList.remove('open');
+        }
+
+        function saveClub(event) {
+            event.preventDefault();
+
+            // Form verilerini çekelim
+            const name = document.getElementById('cName').value;
+            const category = document.getElementById('cCategory').value;
+            const budget = document.getElementById('cBudget').value;
+            const advisor = document.getElementById('cAdvisor').value;
+            const president = document.getElementById('cPresident').value;
+
+            // Kategori badge ve renk konfigürasyonu
+            let catClass = 'cat-sosyal';
+            let catText = 'SOSYAL / KÜLTÜR';
+            let bannerBg = 'linear-gradient(135deg, #ea580c, #c2410c)';
+            
+            if(category === 'teknoloji') {
+                catClass = 'cat-teknoloji';
+                catText = 'TEKNOLOJİ';
+                bannerBg = 'linear-gradient(135deg, #2563eb, #1d4ed8)';
+            } else if(category === 'sanat') {
+                catClass = 'cat-sanat';
+                catText = 'SANAT';
+                bannerBg = 'linear-gradient(135deg, #db2777, #9d174d)';
+            } else if(category === 'spor') {
+                catClass = 'cat-spor';
+                catText = 'SPOR';
+                bannerBg = 'linear-gradient(135deg, #16a34a, #15803d)';
+            }
+
+            // Kulüp isminden 3 harfli akronim (avatar için) türetelim
+            const initials = name.split(' ').map(word => word[0]).join('').substring(0, 3).toUpperCase();
+
+            // Yeni Kulüp Kartı HTML Şablonu
+            const grid = document.getElementById('clubGrid');
+            const newCard = document.createElement('div');
+            newCard.className = 'club-card';
+            newCard.innerHTML = `
+                <div class="club-banner" style="background: ${bannerBg};">
+                    <div class="club-avatar" style="background: #ffffff; color: #1e293b;">${initials}</div>
+                    <span class="cat-badge ${catClass}">${catText}</span>
+                </div>
+                <div class="club-body">
+                    <h3>${name}</h3>
+                    <div class="club-info-row">
+                        <div class="club-info-item">🎓 <strong>Danışman:</strong> ${advisor}</div>
+                        <div class="club-info-item">👤 <strong>Başkan:</strong> ${president}</div>
+                    </div>
+                    <div class="club-budget-tag">💰 Bütçe: ${Number(budget).toLocaleString('tr-TR')} ₺</div>
+                </div>
+                <div class="club-footer">
+                    <button class="btn-club-action">📅 Etkinlikler</button>
+                    <button class="btn-club-action">⚙️ Yönet</button>
+                </div>
+            `;
+
+            // Listeye en baştan ekle
+            grid.insertBefore(newCard, grid.firstChild);
+
+            // Formu sıfırla ve kapat
+            document.getElementById('newClubForm').reset();
+            closePanel();
+        }
+    </script>
+</body>
+</html>

@@ -7,26 +7,28 @@
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     <style>
-        /* MASTER SIDEBAR VE ANA YAPI - DİĞER SKS SAYFALARIYLA %100 AYNI */
+        /* MASTER SIDEBAR VE ANA YAPI */
         body { margin: 0; font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; background-color: #f8f9fa; }
-        .sidebar { width: 280px; background-color: #0f172a; color: white; padding: 40px 20px; display: flex; flex-direction: column; border-right: 1px solid rgba(0,0,0,0.1); position: fixed; height: 100vh; box-sizing: border-box; }
+        .sidebar { width: 280px; background-color: #0f172a; color: white; padding: 40px 20px; display: flex; flex-direction: column; border-right: 1px solid rgba(0,0,0,0.1); position: fixed; height: 100vh; box-sizing: border-box; z-index: 90; }
         .profile-section { text-align: center; margin-bottom: 40px; }
         .profile-img { width: 70px; height: 70px; background: #10b981; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-weight: 800; }
         .menu-item { display: flex; align-items: center; gap: 12px; padding: 15px; color: rgba(255,255,255,0.6); text-decoration: none; border-radius: 12px; margin-bottom: 8px; transition: 0.3s; }
         .menu-item.active { background: rgba(16, 185, 129, 0.2); color: #34d399; font-weight: 600; }
         .menu-item:hover:not(.active) { background: rgba(255,255,255,0.05); color: white; }
-        .main-content { margin-left: 280px; flex: 1; padding: 50px 80px; background-color: #f8f9fa; }
+        
+        /* main-content artık yan panel açıldığında kaymayacak şekilde sabitlendi */
+        .main-content { margin-left: 280px; flex: 1; padding: 50px 80px; background-color: #f8f9fa; box-sizing: border-box; }
         .sidebar-footer { margin-top: auto; }
         .logout-btn { width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 10px; cursor: pointer; }
 
         /* MEKAN YÖNETİMİ ÖZEL STİLLERİ */
         .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
-        .add-btn { background: #10b981; color: white; padding: 12px 24px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .add-btn { background: #10b981; color: white; padding: 12px 24px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px; }
         .add-btn:hover { background: #059669; }
 
-        .venue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
+        .venue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; width: 100%; }
         
-        .venue-card { background: white; border-radius: 20px; border: 1px solid #edf2f7; overflow: hidden; transition: 0.3s; }
+        .venue-card { background: white; border-radius: 20px; border: 1px solid #edf2f7; overflow: hidden; transition: 0.3s; display: flex; flex-direction: column; }
         .venue-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
         
         .venue-image { height: 160px; background: #e2e8f0; position: relative; }
@@ -35,16 +37,66 @@
         .status-busy { background: #fee2e2; color: #991b1b; }
         .status-maintenance { background: #fef3c7; color: #92400e; }
 
-        .venue-body { padding: 20px; }
+        .venue-body { padding: 20px; flex: 1; }
         .venue-body h3 { margin: 0 0 5px 0; color: #1e293b; font-size: 1.2rem; }
         .venue-location { color: #64748b; font-size: 0.85rem; margin-bottom: 15px; display: block; }
 
-        .venue-features { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .venue-features { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
         .feature-tag { background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
 
         .venue-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 15px 20px; border-top: 1px solid #f1f5f9; background: #fafafa; }
         .btn-venue-action { padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0; background: white; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.2s; color: #475569; }
         .btn-venue-action:hover { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; }
+
+        /* =========================================
+           GÜVENLİ VE İZOLE YAN PANEL (OVERLAY MODELİ)
+           ========================================= */
+        .side-panel {
+            position: fixed;
+            top: 0; right: -440px; 
+            width: 420px; height: 100vh;
+            background-color: white;
+            /* Gölge artırılarak alt katmandan tamamen soyutlandı */
+            box-shadow: -10px 0 40px rgba(0,0,0,0.15); 
+            border-left: 1px solid #e2e8f0;
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 40px 30px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            z-index: 200; /* Sidebar ve içerik alanının tamamen üstünde açılır */
+        }
+        .side-panel.open { right: 0; }
+
+        .panel-close-btn {
+            position: absolute; top: 35px; right: 30px;
+            background: #f1f5f9; border: none; width: 35px; height: 35px;
+            border-radius: 50%; cursor: pointer; font-weight: bold; color: #475569;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .panel-close-btn:hover { background: #e2e8f0; }
+
+        .panel-title { color: #0f172a; font-size: 1.6rem; font-weight: 800; margin-bottom: 5px; margin-top: 10px; }
+        .panel-subtitle { color: #64748b; font-size: 0.9rem; margin-bottom: 30px; }
+
+        /* Form Elemanları */
+        .form-group { margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px; }
+        .form-group label { font-size: 0.85rem; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-control {
+            width: 100%; padding: 12px 16px; background: #f8fafc;
+            border: 1px solid #e2e8f0; border-radius: 10px;
+            color: #0f172a; font-size: 0.95rem; outline: none; transition: 0.2s; box-sizing: border-box;
+        }
+        .form-control:focus { border-color: #10b981; background: white; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
+        
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        .submit-btn {
+            background: #10b981; color: white; padding: 14px; border: none;
+            border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer;
+            transition: 0.2s; margin-top: 10px;
+        }
+        .submit-btn:hover { background: #059669; }
     </style>
 </head>
 <body>
@@ -66,17 +118,16 @@
         </div>
     </aside>
 
-    <main class="main-content">
+    <main class="main-content" id="mainContent">
         <header class="page-header">
             <div>
                 <h2 style="margin:0; font-size: 2rem; color: #0f172a; font-weight: 800;">Mekan Yönetimi</h2>
                 <p style="margin:5px 0 0; color: #64748b;">Kampüs genelindeki etkinlik alanlarının durumunu ve teknik detaylarını yönetin.</p>
             </div>
-            <button class="add-btn">+ Yeni Mekan Ekle</button>
+            <button class="add-btn" onclick="openPanel()">+ Yeni Mekan Ekle</button>
         </header>
 
-        <section class="venue-grid">
-            <!-- Mekan 1 -->
+        <section class="venue-grid" id="venueGrid">
             <div class="venue-card">
                 <div class="venue-image" style="background: url('https://images.unsplash.com/photo-1505373633560-fa3accf50460?auto=format&fit=crop&q=80&w=500') center/cover;">
                     <span class="status-badge status-available">MÜSAİT</span>
@@ -96,7 +147,6 @@
                 </div>
             </div>
 
-            <!-- Mekan 2 -->
             <div class="venue-card">
                 <div class="venue-image" style="background: url('https://images.unsplash.com/photo-1577412647305-991150c7d163?auto=format&fit=crop&q=80&w=500') center/cover;">
                     <span class="status-badge status-busy">REZERVE (14:00 - 17:00)</span>
@@ -116,7 +166,6 @@
                 </div>
             </div>
 
-            <!-- Mekan 3 -->
             <div class="venue-card">
                 <div class="venue-image" style="background: url('https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&q=80&w=500') center/cover;">
                     <span class="status-badge status-maintenance">BAKIMDA</span>
@@ -138,5 +187,120 @@
         </section>
     </main>
 
+    <div id="addVenuePanel" class="side-panel">
+        <button class="panel-close-btn" onclick="closePanel()">✕</button>
+        <h2 class="panel-title">Mekan Tanımla</h2>
+        <p class="panel-subtitle">Sisteme eklenecek yeni salon veya alanın detaylarını doldurun.</p>
+        
+        <form id="newVenueForm" onsubmit="saveVenue(event)" style="display: flex; flex-direction: column; overflow-y: auto; flex: 1; padding-right: 5px;">
+            <div class="form-group">
+                <label for="vName">Mekan Adı</label>
+                <input type="text" id="vName" class="form-control" placeholder="Örn: İnovasyon Laboratuvarı" required>
+            </div>
+
+            <div class="form-group">
+                <label for="vLocation">Konum / Yerleşke</label>
+                <input type="text" id="vLocation" class="form-control" placeholder="Örn: Mühendislik Fakültesi, B Blok" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="vCapacity">Kapasite (Kişi)</label>
+                    <input type="number" id="vCapacity" class="form-control" placeholder="Örn: 120" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="vStatus">Başlangıç Durumu</label>
+                    <select id="vStatus" class="form-control">
+                        <option value="available">Müsait</option>
+                        <option value="busy">Rezerve / Dolu</option>
+                        <option value="maintenance">Bakımda</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="vFeatures">Öne Çıkan Özellikler (Virgülle Ayırın)</label>
+                <input type="text" id="vFeatures" class="form-control" placeholder="Örn: Akıllı Tahta, İşaret Dili Destekli, Klima">
+            </div>
+
+            <div class="form-group">
+                <label for="vImage">Mekan Görsel URL (Opsiyonel)</label>
+                <input type="url" id="vImage" class="form-control" placeholder="https://example.com/image.jpg">
+            </div>
+
+            <button type="submit" class="submit-btn">Mekanı Sisteme Ekle</button>
+        </form>
+    </div>
+
+    <script>
+        // Arka plan düzenini bozmamak için margin kaydırma kodları temizlendi
+        function openPanel() {
+            document.getElementById('addVenuePanel').classList.add('open');
+        }
+
+        function closePanel() {
+            document.getElementById('addVenuePanel').classList.remove('open');
+        }
+
+        function saveVenue(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('vName').value;
+            const location = document.getElementById('vLocation').value;
+            const capacity = document.getElementById('vCapacity').value;
+            const status = document.getElementById('vStatus').value;
+            const featuresInput = document.getElementById('vFeatures').value;
+            let imageUrl = document.getElementById('vImage').value;
+
+            if(!imageUrl) {
+                imageUrl = "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&q=80&w=500";
+            }
+
+            let statusClass = 'status-available';
+            let statusText = 'MÜSAİT';
+            if(status === 'busy') {
+                statusClass = 'status-busy';
+                statusText = 'REZERVE';
+            } else if(status === 'maintenance') {
+                statusClass = 'status-maintenance';
+                statusText = 'BAKIMDA';
+            }
+
+            let featuresHTML = `<span class="feature-tag">👤 ${capacity} Kişilik</span>`;
+            if(featuresInput.trim() !== "") {
+                const featuresArray = featuresInput.split(',');
+                featuresArray.forEach(feat => {
+                    if(feat.trim() !== "") {
+                        featuresHTML += `<span class="feature-tag">🔹 ${feat.trim()}</span>`;
+                    }
+                });
+            }
+
+            const grid = document.getElementById('venueGrid');
+            const newCard = document.createElement('div');
+            newCard.className = 'venue-card';
+            newCard.innerHTML = `
+                <div class="venue-image" style="background: url('${imageUrl}') center/cover;">
+                    <span class="status-badge ${statusClass}">${statusText}</span>
+                </div>
+                <div class="venue-body">
+                    <h3>${name}</h3>
+                    <span class="venue-location">📍 ${location}</span>
+                    <div class="venue-features">
+                        ${featuresHTML}
+                    </div>
+                </div>
+                <div class="venue-footer">
+                    <button class="btn-venue-action">📅 Programı Gör</button>
+                    <button class="btn-venue-action">⚙️ Düzenle</button>
+                </div>
+            `;
+
+            grid.insertBefore(newCard, grid.firstChild);
+
+            document.getElementById('newVenueForm').reset();
+            closePanel();
+        }
+    </script>
 </body>
 </html>

@@ -35,8 +35,7 @@
             border-radius: 50%; margin: 0 auto 15px;
             display: flex; align-items: center; justify-content: center; font-weight: 800;
         }
-        .profile-section h4 { margin: 10px 0 5px; font-size: 1.1rem; }
-
+        
         .menu { display: flex; flex-direction: column; }
         .menu-item {
             display: flex; align-items: center; gap: 12px;
@@ -57,13 +56,14 @@
 
         /* MEKAN TAKVİMİ İÇERİK ALANI (SAĞ TARAF) */
         .main-content {
-            margin-left: 280px; /* Sidebar genişliği kadar boşluk */
+            margin-left: 280px;
             flex: 1;
             padding: 50px 80px;
             display: flex;
             flex-direction: column;
             align-items: center;
             background-color: #f8f9fa;
+            transition: margin-right 0.3s ease;
         }
 
         .selector-container { margin-bottom: 30px; width: 100%; max-width: 500px; }
@@ -82,7 +82,7 @@
 
         .nav-header {
             display: flex; align-items: center; justify-content: space-between;
-            width: 100%; max-width: 500px; margin-bottom: 30px;
+            width: 100%; max-width: 500px; margin-bottom: 15px;
         }
         .month-name { font-size: 2.2rem; font-weight: 800; color: #1a2a44; margin: 0; }
         .nav-btn {
@@ -91,6 +91,15 @@
             display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
         }
         .nav-btn:hover { background: #f1f5f9; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        /* Yeni: Akademik Bilgilendirme Etiketi */
+        .academic-legend {
+            margin-bottom: 20px; font-size: 0.8rem; color: #64748b; font-weight: 600;
+            display: flex; gap: 15px; justify-content: center;
+        }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .dot-red { width: 10px; height: 10px; background: #ff453a; border-radius: 50%; }
+        .ring-blue { width: 10px; height: 10px; border: 2px solid #3b82f6; border-radius: 50%; }
 
         .calendar-card {
             background: white; padding: 35px; border-radius: 35px;
@@ -103,21 +112,79 @@
             font-size: 0.8rem; margin-bottom: 25px;
         }
         .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; text-align: center; }
+        
         .day-box {
             aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
             font-size: 1.1rem; border-radius: 50%; cursor: pointer; color: #475569; transition: 0.2s;
+            border: 2px solid transparent; /* Çakışmaları önlemek için varsayılan kenarlık */
+            box-sizing: border-box;
         }
         .day-box:hover:not(.empty):not(.active-red) { background: #f1f5f9; }
+        
+        /* Kırmızı Dolgulu: Etkinlik Var / Meşgul Günler */
         .active-red {
             background-color: #ff453a !important; color: white; font-weight: 800;
-            box-shadow: 0 8px 15px rgba(255, 69, 58, 0.3);
+            box-shadow: 0 6px 12px rgba(255, 69, 58, 0.2);
         }
-        .day-box.empty { color: #cbd5e1; cursor: default; }
+        
+        /* Yeni YENİ: Mavi Yuvarlak Kenarlık - Akademik Final Sınav Dönemi */
+        .academic-blue {
+            border: 2px solid #3b82f6 !important;
+            font-weight: 600;
+            color: #1e40af;
+        }
+        /* Hem final hem etkinlik varsa rengin okunabilirliğini koru */
+        .active-red.academic-blue {
+            color: white;
+        }
+
+        .day-box.empty { color: #cbd5e1; cursor: default; background: transparent !important; border-color: transparent !important; }
+
+        /* DETAYLI SAATLİK YAN PANELİ */
+        .side-panel {
+            position: fixed;
+            top: 0; right: -380px;
+            width: 380px; height: 100vh;
+            background-color: white;
+            box-shadow: -5px 0 30px rgba(0,0,0,0.1);
+            border-left: 1px solid #e2e8f0;
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 40px 30px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+        .side-panel.open { right: 0; }
+
+        .panel-close-btn {
+            position: absolute; top: 35px; right: 30px;
+            background: #f1f5f9; border: none; width: 35px; height: 35px;
+            border-radius: 50%; cursor: pointer; font-weight: bold; color: #475569;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .panel-close-btn:hover { background: #e2e8f0; }
+
+        .panel-title { color: #152238; font-size: 1.4rem; font-weight: 800; margin-bottom: 5px; margin-top: 10px; }
+        .panel-date { color: #ff453a; font-weight: 700; font-size: 0.95rem; margin-bottom: 30px; }
+
+        .timeline { display: flex; flex-direction: column; gap: 15px; overflow-y: auto; flex: 1; padding-right: 5px; }
+        .time-slot {
+            display: flex; border-left: 4px solid #e2e8f0; padding: 12px 15px;
+            background: #f8fafc; border-radius: 0 12px 12px 0; gap: 15px; align-items: center;
+        }
+        .time-slot.busy { border-left-color: #ff453a; background: #fff5f5; }
+        /* Yeni: Panelde akademik uyarı tasarımı */
+        .time-slot.academic-notice { border-left-color: #3b82f6; background: #eff6ff; }
+        
+        .slot-time { font-weight: 800; color: #1a2a44; font-size: 0.85rem; min-width: 80px; }
+        .slot-details { display: flex; flex-direction: column; }
+        .slot-title { font-weight: 600; color: #152238; font-size: 0.9rem; }
+        .slot-club { font-size: 0.75rem; color: #64748b; margin-top: 2px; }
     </style>
 </head>
 <body>
 
-    <!-- REFERANS ALINAN SABİT SİDEBAR -->
     <aside class="sidebar">
         <div class="profile-section">
             <div class="profile-img">HK</div>
@@ -136,7 +203,7 @@
         </div>
     </aside>
 
-    <main class="main-content">
+    <main class="main-content" id="mainContent">
         <div class="selector-container">
             <select id="venueSelect" onchange="updateVenue()">
                 <option value="derslik1">Derslik 1 (Konferans)</option>
@@ -150,8 +217,13 @@
 
         <div class="nav-header">
             <button class="nav-btn" onclick="changeMonth(-1)">❮</button>
-            <h1 class="month-name" id="monthTitle">Mart 2026</h1>
+            <h1 class="month-name" id="monthTitle">Yükleniyor...</h1>
             <button class="nav-btn" onclick="changeMonth(1)">❯</button>
+        </div>
+
+        <div class="academic-legend">
+            <div class="legend-item"><span class="dot-red"></span> Kulüp Etkinliği / Dolu</div>
+            <div class="legend-item"><span class="ring-blue"></span> Final Sınav Dönemi (Akademik)</div>
         </div>
 
         <div class="calendar-card">
@@ -162,18 +234,97 @@
         </div>
     </main>
 
+    <div id="detailPanel" class="side-panel">
+        <button class="panel-close-btn" onclick="closePanel()">✕</button>
+        <h3 id="panelVenueTitle" style="margin: 0; color: #64748b; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">Derslik 1</h3>
+        <h2 class="panel-title">Günlük Program</h2>
+        <div class="panel-date" id="panelDateText">Tarih</div>
+        
+        <div class="timeline" id="timelineBody"></div>
+    </div>
+
     <script>
-        let viewDate = new Date(2026, 2, 1); 
-        const venueData = {
-            "derslik1": { capacity: 30, busyDays: [11, 12, 13] },
-            "derslik2": { capacity: 50, busyDays: [20, 21] },
-            "derslik3": { capacity: 60, busyDays: [5, 6, 7, 8] }
+        // Takvim başlangıcı otomatik olarak bugünün tarihine odaklanır
+        let viewDate = new Date(); 
+        
+        // YENİ: Akademik Takvim Özel Dönem Tanımlaması (Haziran: 5)
+        const academicCalendar = {
+            5: { // Haziran dönemi
+                start: 3,
+                end: 16,
+                title: "📝 Bahar Dönemi Final Sınavları"
+            }
         };
+
+        const venueData = {
+            "derslik1": { 
+                capacity: 30, 
+                events: {
+                    2: { // Mart
+                        11: [{ time: "10:00 - 12:00", title: "Algoritma Eğitimi", club: "Yazılım Kulübü" }],
+                        12: [
+                            { time: "09:00 - 12:00", title: "Kariyer Oturumu", club: "Yönetim Bilişim Sistemleri" },
+                            { time: "14:00 - 16:30", title: "Yapay Zeka Söyleşileri", club: "IEEE Topluluğu" }
+                        ],
+                        13: [{ time: "15:00 - 17:00", title: "Tanışma Toplantısı", club: "Girişimcilik Kulübü" }]
+                    },
+                    5: { // Haziran Etkinlikleri (Sınav dönemiyle çakışanlar dahil)
+                        5: [{ time: "10:00 - 13:00", title: "Yıl Sonu Proje Sergisi", club: "Mühendislik Topluluğu" }],
+                        15: [
+                            { time: "11:00 - 13:00", title: "Mezuniyet Kürsüsü Söyleşileri", club: "Kariyer Kulübü" },
+                            { time: "15:00 - 17:30", title: "Blokzincir ve Web3 Atölyesi", club: "Yazılım Kulübü" }
+                        ],
+                        16: [{ time: "14:00 - 16:00", title: "Erasmus Oryantasyon Günü", club: "Uluslararası İlişkiler Ofisi" }]
+                    },
+                    6: { // Temmuz
+                        10: [{ time: "09:30 - 12:30", title: "Yaz Okulu Koordinasyon Toplantısı", club: "SKS Daire Başkanlığı" }],
+                        22: [{ time: "13:00 - 16:00", title: "Veri Analitiği Bootcamp Kapanışı", club: "YBS Kulübü" }]
+                    }
+                }
+            },
+            "derslik2": { 
+                capacity: 50, 
+                events: {
+                    2: {
+                        20: [{ time: "11:00 - 13:00", title: "CV Hazırlama Teknikleri", club: "Kariyer Topluluğu" }],
+                        21: [{ time: "13:00 - 15:00", title: "Finansal Okuryazarlık", club: "Ekonomi Kulübü" }]
+                    },
+                    5: { // Haziran
+                        8: [{ time: "10:30 - 12:30", title: "Girişimcilik ve Yatırımcılık Paneli", club: "Girişimcilik Kulübü" }],
+                        20: [{ time: "14:00 - 16:00", title: "Siber Güvenlikte Kariyer", club: "Siber Savunma Topluluğu" }]
+                    },
+                    6: {
+                        15: [{ time: "11:00 - 14:00", title: "İnovasyon Odaklı Liderlik Eğitimi", club: "Liderlik Cemiyeti" }]
+                    }
+                }
+            },
+            "derslik3": { 
+                capacity: 60, 
+                events: {
+                    2: {
+                        5: [{ time: "16:00 - 18:00", title: "Gitar Atölyesi", club: "Müzik Odası Topluluğu" }],
+                        6: [{ time: "17:00 - 19:00", title: "Koro Çalışması", club: "Klasik Müzik Kulübü" }],
+                        7: [{ time: "14:00 - 16:00", title: "Bateri Pratiği", club: "Müzik Odası Topluluğu" }],
+                        8: [{ time: "12:00 - 14:00", title: "Şan Dersi", club: "Sahne Sanatları" }]
+                    },
+                    5: { // Haziran
+                        10: [{ time: "18:00 - 20:30", title: "Yıl Sonu Kampüs Konseri Provaları", club: "Müzik Kulübü" }],
+                        11: [{ time: "17:30 - 19:30", title: "Akustik Dinleti", club: "Rock Topluluğu" }]
+                    },
+                    6: {
+                        5: [{ time: "15:00 - 17:00", title: "Yaz Dönemi Ritim Atölyesi", club: "Müzik Odası Topluluğu" }]
+                    }
+                }
+            }
+        };
+
+        const months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 
         function updateVenue() {
             const val = document.getElementById('venueSelect').value;
             const text = document.getElementById('capacityText');
             text.innerText = `Seçtiğiniz mekan ${venueData[val].capacity} kişilik kontenjana sahiptir.`;
+            closePanel();
             drawCalendar();
         }
 
@@ -185,7 +336,6 @@
             body.innerHTML = '';
             const year = viewDate.getFullYear();
             const month = viewDate.getMonth();
-            const months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
             title.innerText = `${months[month]} ${year}`;
 
             let firstDay = new Date(year, month, 1).getDay();
@@ -201,23 +351,101 @@
                 body.appendChild(d);
             }
 
+            const currentMonthEvents = (venueData[selectedVenue].events && venueData[selectedVenue].events[month]) ? venueData[selectedVenue].events[month] : null;
+            const academicPeriod = academicCalendar[month];
+
             for(let i = 1; i <= daysInMonth; i++) {
                 const d = document.createElement('div');
                 d.className = 'day-box';
                 d.innerText = i;
-                if(month === 2 && year === 2026) {
-                    if(venueData[selectedVenue].busyDays.includes(i)) {
-                        d.classList.add('active-red');
-                    }
+                
+                let isBusy = currentMonthEvents && currentMonthEvents[i] && currentMonthEvents[i].length > 0;
+                let isAcademic = academicPeriod && i >= academicPeriod.start && i <= academicPeriod.end;
+
+                // 1. Durum: Eğer gün akademik takvime (finallere) denk geliyorsa MAVİ halka ekle
+                if(isAcademic) {
+                    d.classList.add('academic-blue');
+                    d.title = academicPeriod.title;
                 }
+
+                // 2. Durum: Eğer o gün kulüp etkinliği varsa KIRMIZI dolgu yap ve tıklanabilir yap
+                if(isBusy) {
+                    d.classList.add('active-red');
+                    d.onclick = () => openPanel(i, selectedVenue);
+                } else if (isAcademic) {
+                    // Sadece sınav günü olup etkinlik yoksa da bilgi paneli açılabilmesi için
+                    d.onclick = () => openPanel(i, selectedVenue);
+                } else {
+                    d.onclick = () => closePanel();
+                }
+                
                 body.appendChild(d);
             }
         }
 
+        function openPanel(day, venueKey) {
+            const panel = document.getElementById('detailPanel');
+            const mainContent = document.getElementById('mainContent');
+            const selectElement = document.getElementById('venueSelect');
+            const month = viewDate.getMonth();
+            
+            document.getElementById('panelVenueTitle').innerText = selectElement.options[selectElement.selectedIndex].text;
+            document.getElementById('panelDateText').innerText = `${day} ${months[month]} ${viewDate.getFullYear()}`;
+            
+            const timelineBody = document.getElementById('timelineBody');
+            timelineBody.innerHTML = '';
+
+            // Akademik uyarı ekleme kontrolü
+            const academicPeriod = academicCalendar[month];
+            if(academicPeriod && day >= academicPeriod.start && day <= academicPeriod.end) {
+                const notice = document.createElement('div');
+                notice.className = 'time-slot academic-notice';
+                notice.innerHTML = `
+                    <div class="slot-time">⚠️ TÜM GÜN</div>
+                    <div class="slot-details">
+                        <div class="slot-title" style="color: #1e40af;">${academicPeriod.title}</div>
+                        <div class="slot-club">Lütfen sınav sessizliği kurallarına uyunuz.</div>
+                    </div>
+                `;
+                timelineBody.appendChild(notice);
+            }
+
+            const dayEvents = (venueData[venueKey].events[month] && venueData[venueKey].events[month][day]) ? venueData[venueKey].events[month][day] : [];
+            
+            if(dayEvents.length > 0) {
+                dayEvents.forEach(ev => {
+                    const slot = document.createElement('div');
+                    slot.className = 'time-slot busy';
+                    slot.innerHTML = `
+                        <div class="slot-time">⏰ ${ev.time}</div>
+                        <div class="slot-details">
+                            <div class="slot-title">${ev.title}</div>
+                            <div class="slot-club">👥 ${ev.club}</div>
+                        </div>
+                    `;
+                    timelineBody.appendChild(slot);
+                });
+            } else if (!(academicPeriod && day >= academicPeriod.start && day <= academicPeriod.end)) {
+                timelineBody.innerHTML = '<div style="color: #64748b; font-size: 0.9rem; text-align: center; margin-top: 20px;">Bu gün için program bulunamadı.</div>';
+            }
+
+            panel.classList.add('open');
+            if(window.innerWidth > 1024) {
+                mainContent.style.marginRight = "380px";
+            }
+        }
+
+        function closePanel() {
+            document.getElementById('detailPanel').classList.remove('open');
+            document.getElementById('mainContent').style.marginRight = "0";
+        }
+
         function changeMonth(n) {
             viewDate.setMonth(viewDate.getMonth() + n);
+            closePanel();
             drawCalendar();
         }
+        
         drawCalendar();
     </script>
 </body>
